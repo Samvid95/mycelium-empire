@@ -1,0 +1,113 @@
+api:
+  image: ghcr.io/mycelium-empire/api:latest
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  port: 8080
+
+postgres:
+  enabled: true
+  image: postgres:16
+  storage: 10Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  external:
+    host: ""
+    port: 5432
+    database: mycelium
+    username: mycelium
+    passwordSecretName: ""
+    passwordSecretKey: password
+
+nats:
+  enabled: true
+  image: nats:2-alpine
+  storage: 5Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
+mergeWorker:
+  image: ghcr.io/mycelium-empire/merge-worker:latest
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+watchdog:
+  image: ghcr.io/mycelium-empire/watchdog:latest
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+
+agentDefaults:
+  resources:
+    requests:
+      cpu: 500m
+      memory: 2Gi
+    limits:
+      cpu: "2"
+      memory: 8Gi
+  jobTTLSeconds: 3600
+
+runtimes:
+  claude:
+    image: ghcr.io/mycelium-empire/agent-claude:latest
+  pi:
+    image: ghcr.io/mycelium-empire/agent-pi:latest
+  gemini:
+    image: ghcr.io/mycelium-empire/agent-gemini:latest
+  codex:
+    image: ghcr.io/mycelium-empire/agent-codex:latest
+  copilot:
+    image: ghcr.io/mycelium-empire/agent-copilot:latest
+  cursor:
+    image: ghcr.io/mycelium-empire/agent-cursor:latest
+  sapling:
+    image: ghcr.io/mycelium-empire/agent-sapling:latest
+  opencode:
+    image: ghcr.io/mycelium-empire/agent-opencode:latest
+  mock:
+    image: ghcr.io/mycelium-empire/agent-mock:latest
+
+git:
+  repoUrl: ""
+  secretName: mycelium-empire-git
+
+secrets:
+  anthropicApiKey: ""
+  githubToken: ""
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: mycelium-empire.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# Prometheus monitoring
+monitoring:
+  enabled: false
+
+# Network policies for production hardening
+networkPolicy:
+  enabled: false
+
+# CRD installation (enables kubectl get sporeagents)
+crd:
+  install: false

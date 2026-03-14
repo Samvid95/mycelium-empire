@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-merge-worker
+  labels:
+    {{- include "mycelium-empire.labels" . | nindent 4 }}
+    app.kubernetes.io/component: merge-worker
+spec:
+  replicas: {{ .Values.mergeWorker.replicas }}
+  selector:
+    matchLabels:
+      {{- include "mycelium-empire.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: merge-worker
+  template:
+    metadata:
+      labels:
+        {{- include "mycelium-empire.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: merge-worker
+    spec:
+      containers:
+        - name: merge-worker
+          image: {{ .Values.mergeWorker.image }}
+          env:
+            - name: MYCELIUM_MODE
+              value: "k8s"
+            - name: MYCELIUM_API_URL
+              value: "http://{{ .Release.Name }}-api:{{ .Values.api.port }}"
+            - name: DATABASE_URL
+              value: {{ include "mycelium-empire.postgresUrl" . | quote }}
+            - name: NATS_URL
+              value: {{ include "mycelium-empire.natsUrl" . | quote }}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Release.Name }}-postgres
+                  key: password
+            - name: GIT_REPO_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.git.secretName }}
+                  key: repo-url
+          resources:
+            {{- toYaml .Values.mergeWorker.resources | nindent 12 }}

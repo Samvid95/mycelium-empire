@@ -399,6 +399,87 @@ Reduce oh-my-zsh plugins (edit `~/.zshrc`):
 plugins=(git)
 ```
 
+## Kubernetes Deployment (Mycelium Empire)
+
+Overstory can be deployed to Kubernetes for cloud-native multi-agent orchestration. The K8s deployment is branded as **Mycelium Empire** and uses the `spore` CLI naming convention for cloud operations.
+
+### Architecture
+
+The K8s architecture replaces local tmux/SQLite with distributed infrastructure:
+
+- **API Server** — Bun.serve REST API with WebSocket for live dashboard (`src/server/`)
+- **Postgres** — Single state store replacing 5 SQLite databases
+- **NATS JetStream** — Push-based messaging replacing SQLite mail polling
+- **K8s Jobs** — Ephemeral agent pods replacing tmux sessions
+- **Merge Worker** — Long-lived deployment for FIFO merge queue processing
+- **Watchdog Controller** — Pod health monitoring with heartbeat checks
+
+### Provider Abstraction Layer
+
+A pluggable provider system (`src/providers/`) decouples the orchestration engine from infrastructure:
+
+| Provider | Compute | State | Messaging | Git |
+|----------|---------|-------|-----------|-----|
+| **Local** | tmux/Bun.spawn | SQLite | SQLite mail | Git worktrees |
+| **Docker Compose** | `docker run` | Postgres | NATS | Remote push |
+| **Kubernetes** | K8s Jobs API | Postgres | NATS JetStream | Remote push |
+
+Mode is auto-detected via `MYCELIUM_MODE` env var or `KUBERNETES_SERVICE_HOST`.
+
+### Per-Runtime Agent Images
+
+Each AI runtime gets its own Docker image containing the runtime CLI, git, bun, and the agent-side CLI:
+
+```
+ghcr.io/mycelium-empire/agent-claude:latest
+ghcr.io/mycelium-empire/agent-pi:latest
+ghcr.io/mycelium-empire/agent-gemini:latest
+ghcr.io/mycelium-empire/agent-mock:latest    # Testing without AI API costs
+```
+
+### Helm Chart
+
+Deploy the full control plane with one command:
+
+```bash
+helm install mycelium-empire charts/mycelium-empire/
+```
+
+See `charts/mycelium-empire/values.yaml` for all configurable values (images, resources, external Postgres/NATS, ingress, monitoring).
+
+### Local Testing with Rancher Desktop
+
+See [docs/testing-k8s-local.md](docs/testing-k8s-local.md) for step-by-step instructions to validate the Helm chart locally using Rancher Desktop and the mock agent.
+
+### AWS EKS Deployment
+
+See [docs/deploy-aws-eks.md](docs/deploy-aws-eks.md) for the production deployment outline (EKS cluster, RDS Postgres, ALB Ingress, Spot instances).
+
+### New Directory Structure
+
+```
+src/
+  providers/                    Provider abstraction layer
+    types.ts                    5 provider interfaces
+    registry.ts                 Provider factory (auto-detect mode)
+    local/                      Local providers (wraps existing code)
+    k8s/                        Kubernetes providers (Jobs, NATS, Postgres)
+    docker/                     Docker Compose provider
+  server/                       Mycelium Empire API server
+    index.ts                    Bun.serve REST + WebSocket
+    client.ts                   API client for agent-side CLI
+    heartbeat.ts                Background heartbeat for K8s agents
+    mode.ts                     Agent mode detection (local/remote)
+    ws.ts                       WebSocket broadcast
+    routes/                     REST route handlers
+charts/mycelium-empire/         Helm chart for K8s deployment
+docker/                         Dockerfiles (API, merge worker, agent images, mock agent)
+docker-compose.yml              Local dev stack (API + Postgres + NATS)
+docs/
+  testing-k8s-local.md          Rancher Desktop testing guide
+  deploy-aws-eks.md             AWS EKS deployment placeholder
+```
+
 ## Part of os-eco
 
 Overstory is part of the [os-eco](https://github.com/jayminwest/os-eco) AI agent tooling ecosystem.
