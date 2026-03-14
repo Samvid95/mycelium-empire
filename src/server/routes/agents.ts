@@ -31,6 +31,26 @@ export function handleAgentRoutes(
 				{ status: 400 },
 			);
 		}
+		const now = new Date().toISOString();
+		state.sessions.upsert({
+			id: `session-${data.name}-${Date.now()}`,
+			agentName: data.name,
+			capability: data.capability,
+			worktreePath: "",
+			branchName: "",
+			taskId: data.taskId,
+			tmuxSession: "",
+			state: "booting",
+			pid: null,
+			parentAgent: null,
+			depth: 0,
+			runId: null,
+			startedAt: now,
+			lastActivity: now,
+			escalationLevel: 0,
+			stalledSince: null,
+			transcriptPath: null,
+		});
 		return Response.json({
 			status: "accepted",
 			agent: data.name,
@@ -64,6 +84,10 @@ export function handleAgentRoutes(
 		const name = heartbeatMatch[1];
 		if (!name) {
 			return Response.json({ error: "Agent name required" }, { status: 400 });
+		}
+		const session = state.sessions.getByName(name);
+		if (session && (session.state === "booting" || session.state === "zombie")) {
+			state.sessions.updateState(name, "working");
 		}
 		state.sessions.updateLastActivity(name);
 		return Response.json({ status: "ok" });

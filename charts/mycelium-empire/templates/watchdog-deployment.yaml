@@ -21,6 +21,7 @@ spec:
       containers:
         - name: watchdog
           image: {{ .Values.watchdog.image }}
+          imagePullPolicy: {{ .Values.watchdog.imagePullPolicy | default "IfNotPresent" }}
           env:
             - name: MYCELIUM_MODE
               value: "k8s"

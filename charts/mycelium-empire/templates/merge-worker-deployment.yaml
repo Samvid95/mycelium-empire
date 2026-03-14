@@ -20,6 +20,7 @@ spec:
       containers:
         - name: merge-worker
           image: {{ .Values.mergeWorker.image }}
+          imagePullPolicy: {{ .Values.mergeWorker.imagePullPolicy | default "IfNotPresent" }}
           env:
             - name: MYCELIUM_MODE
               value: "k8s"

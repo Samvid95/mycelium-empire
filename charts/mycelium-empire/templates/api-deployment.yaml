@@ -21,6 +21,7 @@ spec:
       containers:
         - name: api
           image: {{ .Values.api.image }}
+          imagePullPolicy: {{ .Values.api.imagePullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: {{ .Values.api.port }}
               name: http
@@ -36,6 +37,9 @@ spec:
                 secretKeyRef:
                   name: {{ .Release.Name }}-postgres
                   key: password
+          volumeMounts:
+            - name: data
+              mountPath: /data
           resources:
             {{- toYaml .Values.api.resources | nindent 12 }}
           livenessProbe:
@@ -50,3 +54,6 @@ spec:
               port: http
             initialDelaySeconds: 3
             periodSeconds: 5
+      volumes:
+        - name: data
+          emptyDir: {}

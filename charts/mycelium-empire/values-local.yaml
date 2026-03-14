@@ -1,0 +1,20 @@
+# Local testing overrides for Rancher Desktop.
+# Usage: helm install mycelium-empire charts/mycelium-empire/ -f charts/mycelium-empire/values-local.yaml
+
+api:
+  image: mycelium-empire-api:local
+  imagePullPolicy: IfNotPresent
+
+mergeWorker:
+  image: mycelium-empire-api:local
+  imagePullPolicy: IfNotPresent
+  replicas: 0
+
+watchdog:
+  image: mycelium-empire-api:local
+  imagePullPolicy: IfNotPresent
+  replicas: 0
+
+runtimes:
+  mock:
+    image: mycelium-empire-agent-mock:local
