@@ -1,0 +1,114 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: sporeagents.mycelium-empire.io
+spec:
+  group: mycelium-empire.io
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required: ["taskId", "capability", "runtime"]
+              properties:
+                taskId:
+                  type: string
+                  description: "Task ID this agent is working on"
+                capability:
+                  type: string
+                  enum: ["scout", "builder", "reviewer", "lead", "merger"]
+                  description: "Agent capability type"
+                runtime:
+                  type: string
+                  enum: ["claude", "pi", "gemini", "codex", "copilot", "cursor", "sapling", "opencode", "mock"]
+                  description: "AI runtime to use"
+                model:
+                  type: string
+                  description: "Model to use (e.g., opus, sonnet)"
+                baseBranch:
+                  type: string
+                  description: "Base branch for the feature branch"
+                  default: "main"
+                parentAgent:
+                  type: string
+                  description: "Name of parent agent (if hierarchy)"
+                fileScope:
+                  type: array
+                  items:
+                    type: string
+                  description: "File scope restrictions for the agent"
+                resources:
+                  type: object
+                  properties:
+                    requests:
+                      type: object
+                      properties:
+                        cpu:
+                          type: string
+                        memory:
+                          type: string
+                    limits:
+                      type: object
+                      properties:
+                        cpu:
+                          type: string
+                        memory:
+                          type: string
+            status:
+              type: object
+              properties:
+                state:
+                  type: string
+                  enum: ["pending", "booting", "working", "completed", "stalled", "zombie", "failed"]
+                  description: "Current agent state"
+                startedAt:
+                  type: string
+                  format: date-time
+                  description: "When the agent started"
+                completedAt:
+                  type: string
+                  format: date-time
+                  description: "When the agent completed"
+                branch:
+                  type: string
+                  description: "Feature branch name"
+                jobName:
+                  type: string
+                  description: "K8s Job name backing this agent"
+                lastHeartbeat:
+                  type: string
+                  format: date-time
+                  description: "Last heartbeat timestamp"
+                message:
+                  type: string
+                  description: "Human-readable status message"
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Capability
+          type: string
+          jsonPath: .spec.capability
+        - name: Runtime
+          type: string
+          jsonPath: .spec.runtime
+        - name: State
+          type: string
+          jsonPath: .status.state
+        - name: Task
+          type: string
+          jsonPath: .spec.taskId
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+  scope: Namespaced
+  names:
+    plural: sporeagents
+    singular: sporeagent
+    kind: SporeAgent
+    shortNames:
+      - spa

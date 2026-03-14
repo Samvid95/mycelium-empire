@@ -1,0 +1,14 @@
+apiVersion: v2
+name: mycelium-empire
+description: Multi-agent orchestration for AI coding agents on Kubernetes
+type: application
+version: 0.1.0
+appVersion: "0.9.1"
+keywords:
+  - ai
+  - agents
+  - orchestration
+  - multi-agent
+maintainers:
+  - name: Jaymin West
+    url: https://github.com/jayminwest

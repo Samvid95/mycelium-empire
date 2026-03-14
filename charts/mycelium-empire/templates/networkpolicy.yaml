@@ -1,0 +1,45 @@
+{{- if .Values.networkPolicy.enabled | default false }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-control-plane
+  labels:
+    {{- include "mycelium-empire.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "mycelium-empire.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Allow API server to receive traffic from agents and ingress
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: mycelium/agent
+                operator: Exists
+        - podSelector:
+            matchLabels:
+              {{- include "mycelium-empire.selectorLabels" . | nindent 14 }}
+      ports:
+        - port: {{ .Values.api.port }}
+          protocol: TCP
+    # Allow Postgres connections from control plane components
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "mycelium-empire.selectorLabels" . | nindent 14 }}
+      ports:
+        - port: 5432
+          protocol: TCP
+    # Allow NATS connections from agents and control plane
+    - from:
+        - podSelector: {}
+      ports:
+        - port: 4222
+          protocol: TCP
+  egress:
+    # Allow all egress (agents need to reach AI providers and git remotes)
+    - {}
+{{- end }}

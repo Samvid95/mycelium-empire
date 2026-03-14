@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-watchdog
+  labels:
+    {{- include "mycelium-empire.labels" . | nindent 4 }}
+    app.kubernetes.io/component: watchdog
+spec:
+  replicas: {{ .Values.watchdog.replicas }}
+  selector:
+    matchLabels:
+      {{- include "mycelium-empire.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: watchdog
+  template:
+    metadata:
+      labels:
+        {{- include "mycelium-empire.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: watchdog
+    spec:
+      serviceAccountName: {{ .Release.Name }}-api
+      containers:
+        - name: watchdog
+          image: {{ .Values.watchdog.image }}
+          imagePullPolicy: {{ .Values.watchdog.imagePullPolicy | default "IfNotPresent" }}
+          env:
+            - name: MYCELIUM_MODE
+              value: "k8s"
+            - name: MYCELIUM_API_URL
+              value: "http://{{ .Release.Name }}-api:{{ .Values.api.port }}"
+            - name: DATABASE_URL
+              value: {{ include "mycelium-empire.postgresUrl" . | quote }}
+            - name: NATS_URL
+              value: {{ include "mycelium-empire.natsUrl" . | quote }}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "mycelium-empire.postgresSecretName" . }}
+                  key: {{ include "mycelium-empire.postgresSecretKey" . }}
+          resources:
+            {{- toYaml .Values.watchdog.resources | nindent 12 }}

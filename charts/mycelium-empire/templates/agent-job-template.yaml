@@ -1,0 +1,71 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-agent-job-template
+  labels:
+    {{- include "mycelium-empire.labels" . | nindent 4 }}
+data:
+  job-template.yaml: |
+    apiVersion: batch/v1
+    kind: Job
+    metadata:
+      name: "${AGENT_NAME}"
+      labels:
+        mycelium/agent: "${AGENT_NAME}"
+        mycelium/capability: "${CAPABILITY}"
+        mycelium/runtime: "${RUNTIME}"
+        mycelium/run: "${RUN_ID}"
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: {{ .Values.agentDefaults.jobTTLSeconds }}
+      template:
+        metadata:
+          labels:
+            mycelium/agent: "${AGENT_NAME}"
+        spec:
+          restartPolicy: Never
+          serviceAccountName: {{ .Release.Name }}-api
+          initContainers:
+            - name: git-clone
+              image: alpine/git
+              command: ["sh", "-c"]
+              args:
+                - |
+                  git clone --branch ${BASE_BRANCH} --single-branch ${GIT_REPO_URL} /workspace
+                  cd /workspace
+                  git checkout -b mycelium/${AGENT_NAME}/${TASK_ID}
+              volumeMounts:
+                - name: workspace
+                  mountPath: /workspace
+              envFrom:
+                - secretRef:
+                    name: {{ .Values.git.secretName }}
+          containers:
+            - name: agent
+              image: "${AGENT_IMAGE}"
+              command: ["sh", "-c"]
+              args: ["${AGENT_COMMAND}"]
+              workingDir: /workspace
+              env:
+                - name: MYCELIUM_MODE
+                  value: "k8s"
+                - name: MYCELIUM_API_URL
+                  value: "http://{{ .Release.Name }}-api:{{ .Values.api.port }}"
+                - name: MYCELIUM_AGENT_NAME
+                  value: "${AGENT_NAME}"
+                - name: MYCELIUM_TASK_ID
+                  value: "${TASK_ID}"
+              volumeMounts:
+                - name: workspace
+                  mountPath: /workspace
+                - name: overlay
+                  mountPath: /workspace/.claude/CLAUDE.md
+                  subPath: CLAUDE.md
+              resources:
+                {{- toYaml .Values.agentDefaults.resources | nindent 16 }}
+          volumes:
+            - name: workspace
+              emptyDir: {}
+            - name: overlay
+              configMap:
+                name: "overlay-${AGENT_NAME}"

@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-agent-definitions
+  labels:
+    {{- include "mycelium-empire.labels" . | nindent 4 }}
+data:
+  scout.md: |
+    # Scout Agent
+    Read-only exploration agent for codebase discovery.
+    See agents/scout.md in the Mycelium Empire source for the full definition.
+  builder.md: |
+    # Builder Agent
+    Implementation agent for code changes.
+    See agents/builder.md in the Mycelium Empire source for the full definition.
+  reviewer.md: |
+    # Reviewer Agent
+    Read-only validation agent for code review.
+    See agents/reviewer.md in the Mycelium Empire source for the full definition.
+  merger.md: |
+    # Merger Agent
+    Branch merge specialist for conflict resolution.
+    See agents/merger.md in the Mycelium Empire source for the full definition.
+  lead.md: |
+    # Lead Agent
+    Team lead that can spawn sub-workers.
+    See agents/lead.md in the Mycelium Empire source for the full definition.
