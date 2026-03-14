@@ -91,10 +91,10 @@ export function createK8sStateProvider(): StateProvider {
 		updateLastActivity(_agentName: string): void {
 			throw new Error("K8s state: use API server POST /api/agents/:name/heartbeat");
 		},
-		updateEscalation(): void {
+		updateEscalation(_agentName: string, _level: number, _stalledSince: string | null): void {
 			throw new Error("K8s state: not implemented");
 		},
-		updateTranscriptPath(): void {
+		updateTranscriptPath(_agentName: string, _path: string): void {
 			throw new Error("K8s state: not implemented");
 		},
 		remove(_agentName: string): void {

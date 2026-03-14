@@ -156,7 +156,11 @@ FAILED_JOBS=$((NUM_AGENTS - SUCCEEDED))
 echo "  Agents launched:    $NUM_AGENTS"
 echo "  Succeeded:          $SUCCEEDED"
 echo "  Failed:             $FAILED_JOBS"
-echo "  Success rate:       $((SUCCEEDED * 100 / NUM_AGENTS))%"
+if [ "$NUM_AGENTS" -gt 0 ]; then
+  echo "  Success rate:       $((SUCCEEDED * 100 / NUM_AGENTS))%"
+else
+  echo "  Success rate:       N/A (no agents)"
+fi
 echo ""
 
 # --- Timing ---

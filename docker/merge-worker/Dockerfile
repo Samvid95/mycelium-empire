@@ -14,4 +14,4 @@ COPY agents/ agents/
 COPY templates/ templates/
 
 # Merge worker runs continuously, polling the merge queue
-CMD ["bun", "run", "src/server/index.ts"]
+CMD ["bun", "run", "src/server/main.ts"]

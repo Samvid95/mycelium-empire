@@ -16,8 +16,9 @@ spec:
     # Allow API server to receive traffic from agents and ingress
     - from:
         - podSelector:
-            matchLabels:
-              mycelium/agent: ""
+            matchExpressions:
+              - key: mycelium/agent
+                operator: Exists
         - podSelector:
             matchLabels:
               {{- include "mycelium-empire.selectorLabels" . | nindent 14 }}

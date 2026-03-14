@@ -106,13 +106,12 @@ export function startServer(options: ServerOptions): OvServer {
 			const url = new URL(request.url);
 			const pathname = url.pathname;
 
-			// WebSocket upgrade
+			// WebSocket upgrade (Bun.serve expects undefined for successful upgrades)
 			if (pathname === "/ws") {
-				const upgraded = server.upgrade(request);
-				if (!upgraded) {
-					return new Response("WebSocket upgrade failed", { status: 400 });
+				if (server.upgrade(request)) {
+					return;
 				}
-				return undefined as unknown as Response;
+				return new Response("WebSocket upgrade failed", { status: 400 });
 			}
 
 			// Auth check

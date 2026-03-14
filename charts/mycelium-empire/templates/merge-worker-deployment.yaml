@@ -33,12 +33,12 @@ spec:
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Release.Name }}-postgres
-                  key: password
+                  name: {{ include "mycelium-empire.postgresSecretName" . }}
+                  key: {{ include "mycelium-empire.postgresSecretKey" . }}
             - name: GIT_REPO_URL
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.git.secretName }}
-                  key: repo-url
+                  key: GIT_REPO_URL
           resources:
             {{- toYaml .Values.mergeWorker.resources | nindent 12 }}

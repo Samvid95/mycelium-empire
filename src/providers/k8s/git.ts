@@ -10,7 +10,7 @@ import type { MergeResult } from "../../types.ts";
 import type { GitProvider } from "../types.ts";
 
 export function createK8sGitProvider(): GitProvider {
-	return {
+	const provider: GitProvider = {
 		async createBranch(repo: string, branch: string, base: string): Promise<void> {
 			const proc = Bun.spawn(["git", "checkout", "-b", branch, base], {
 				cwd: repo,
@@ -108,8 +108,8 @@ export function createK8sGitProvider(): GitProvider {
 			const targetDir = `${options.baseDir}/${options.agentName}`;
 			const branchName = `mycelium/${options.agentName}/${options.taskId}`;
 
-			await this.cloneForAgent(options.repoRoot, options.baseBranch, targetDir);
-			await this.createBranch(targetDir, branchName, options.baseBranch);
+			await provider.cloneForAgent(options.repoRoot, options.baseBranch, targetDir);
+			await provider.createBranch(targetDir, branchName, options.baseBranch);
 
 			return { path: targetDir, branch: branchName };
 		},
@@ -126,4 +126,5 @@ export function createK8sGitProvider(): GitProvider {
 			await proc.exited;
 		},
 	};
+	return provider;
 }

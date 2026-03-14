@@ -35,8 +35,8 @@ spec:
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Release.Name }}-postgres
-                  key: password
+                  name: {{ include "mycelium-empire.postgresSecretName" . }}
+                  key: {{ include "mycelium-empire.postgresSecretKey" . }}
           volumeMounts:
             - name: data
               mountPath: /data

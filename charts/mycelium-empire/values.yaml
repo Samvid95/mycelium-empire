@@ -13,6 +13,7 @@ api:
 postgres:
   enabled: true
   image: postgres:16
+  password: ""
   storage: 10Gi
   resources:
     requests:
@@ -30,6 +31,7 @@ nats:
   enabled: true
   image: nats:2-alpine
   storage: 5Gi
+  externalUrl: ""
   resources:
     requests:
       cpu: 50m

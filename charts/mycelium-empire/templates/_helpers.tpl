@@ -28,6 +28,25 @@ postgres://{{ .Values.postgres.external.username }}:$(POSTGRES_PASSWORD)@{{ .Val
 {{- end }}
 
 {{/*
+Postgres password secret reference
+*/}}
+{{- define "mycelium-empire.postgresSecretName" -}}
+{{- if and (not .Values.postgres.enabled) .Values.postgres.external.passwordSecretName -}}
+{{ .Values.postgres.external.passwordSecretName }}
+{{- else -}}
+{{ .Release.Name }}-postgres
+{{- end -}}
+{{- end }}
+
+{{- define "mycelium-empire.postgresSecretKey" -}}
+{{- if and (not .Values.postgres.enabled) .Values.postgres.external.passwordSecretKey -}}
+{{ .Values.postgres.external.passwordSecretKey }}
+{{- else -}}
+password
+{{- end -}}
+{{- end }}
+
+{{/*
 NATS connection URL
 */}}
 {{- define "mycelium-empire.natsUrl" -}}

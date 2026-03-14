@@ -149,10 +149,11 @@ export function handleMetricsRoutes(
 			);
 		}
 
-		// Version info
+		// Version info (read from package.json at build time)
+		const version = process.env.npm_package_version ?? "unknown";
 		lines.push(
 			formatLabeledMetric("mycelium_info", "Mycelium Empire build information", "gauge", [
-				{ labels: { version: "0.9.1" }, value: 1 },
+				{ labels: { version }, value: 1 },
 			]),
 		);
 

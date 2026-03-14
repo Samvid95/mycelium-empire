@@ -34,7 +34,7 @@ spec:
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Release.Name }}-postgres
-                  key: password
+                  name: {{ include "mycelium-empire.postgresSecretName" . }}
+                  key: {{ include "mycelium-empire.postgresSecretKey" . }}
           resources:
             {{- toYaml .Values.watchdog.resources | nindent 12 }}

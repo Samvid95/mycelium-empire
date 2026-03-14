@@ -25,7 +25,7 @@ spec:
                   description: "Agent capability type"
                 runtime:
                   type: string
-                  enum: ["claude", "pi", "gemini", "codex", "copilot", "cursor", "sapling", "opencode"]
+                  enum: ["claude", "pi", "gemini", "codex", "copilot", "cursor", "sapling", "opencode", "mock"]
                   description: "AI runtime to use"
                 model:
                   type: string

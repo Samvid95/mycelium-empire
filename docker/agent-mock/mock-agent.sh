@@ -57,6 +57,8 @@ done
 echo "[mock-agent] Phase 5: Git operations..."
 if [ -d /workspace ] && [ -d /workspace/.git ]; then
   cd /workspace
+  git config user.name "mock-agent"
+  git config user.email "mock-agent@mycelium-empire"
   echo "// Mock change by $AGENT_NAME at $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> mock-change.txt
   git add -A
   git commit -m "chore: mock changes from $AGENT_NAME" --allow-empty || true

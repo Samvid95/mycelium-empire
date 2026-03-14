@@ -14,26 +14,24 @@ Test the full Mycelium Empire K8s architecture locally before deploying to a clo
 Build the control plane and mock agent images into Rancher Desktop's container runtime:
 
 ```bash
-# API server
-docker build -t ghcr.io/mycelium-empire/api:latest -f docker/api/Dockerfile .
-
-# Merge worker
-docker build -t ghcr.io/mycelium-empire/merge-worker:latest -f docker/merge-worker/Dockerfile .
+# API server (tag matches values-local.yaml)
+docker build -t mycelium-empire-api:local -f docker/api/Dockerfile .
 
 # Mock agent (simulates full lifecycle without AI API costs)
-docker build -t ghcr.io/mycelium-empire/agent-mock:latest -f docker/agent-mock/Dockerfile .
+docker build -t mycelium-empire-agent-mock:local -f docker/agent-mock/Dockerfile .
 ```
 
 ## Step 2: Deploy with Helm
 
 ```bash
-# Install the Mycelium Empire chart into the local K8s cluster
-helm install mycelium-empire charts/mycelium-empire/
+# Install the Mycelium Empire chart with local overrides
+helm install mycelium-empire charts/mycelium-empire/ -f charts/mycelium-empire/values-local.yaml
 
 # Watch pods come up
 kubectl get pods -w
 
-# Expected: api, postgres, nats, merge-worker, watchdog pods all Running
+# Expected: api, postgres, nats pods Running (merge-worker and watchdog are
+# scaled to 0 replicas in values-local.yaml)
 ```
 
 ## Step 3: Port-Forward the API Server
@@ -62,7 +60,7 @@ curl http://localhost:8080/api/status
 
 # Prometheus metrics
 curl http://localhost:8080/metrics
-# Expected: mycelium_active_agents 0, mycelium_info{version="0.9.1"} 1, etc.
+# Expected: mycelium_active_agents 0, mycelium_info{version="..."} 1, etc.
 ```
 
 ## Step 6: Test with Mock Agent
@@ -95,7 +93,8 @@ spec:
       restartPolicy: Never
       containers:
         - name: agent
-          image: ghcr.io/mycelium-empire/agent-mock:latest
+          image: mycelium-empire-agent-mock:local
+          imagePullPolicy: IfNotPresent
           env:
             - name: MYCELIUM_API_URL
               value: "http://mycelium-empire-api:8080"
